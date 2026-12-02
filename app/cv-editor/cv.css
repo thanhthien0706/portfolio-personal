@@ -1,0 +1,399 @@
+/* ===== Khung editor (chỉ dùng cho /cv-editor) ===== */
+.cvx {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #eef0f3;
+  color: #111827;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.cvx *,
+.cvx *::before,
+.cvx *::after {
+  box-sizing: border-box;
+}
+
+.cvx-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #d5d9e0;
+}
+.cvx-status {
+  color: #6b7280;
+  font-size: 13px;
+}
+.cvx-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cvx-btn {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid #c4cad4;
+  border-radius: 6px;
+  background: #fff;
+  color: #111827;
+  cursor: pointer;
+}
+.cvx-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+.cvx-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cvx-primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.cvx-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+.cvx-error {
+  color: #b91c1c;
+}
+
+.cvx-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(360px, 480px) 1fr;
+}
+.cvx-editor,
+.cvx-preview {
+  overflow: auto;
+  padding: 16px;
+}
+.cvx-editor {
+  background: #f8f9fb;
+  border-right: 1px solid #d5d9e0;
+}
+.cvx-preview {
+  background: #cfd4dc;
+}
+
+.cvx-section {
+  margin-bottom: 20px;
+}
+.cvx-section > h2 {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #374151;
+  margin: 0 0 8px;
+}
+.cvx-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cvx-section-head > h2 {
+  margin: 0;
+}
+.cvx-section-head .cvx-btn {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.cvx-item {
+  background: #fff;
+  border: 1px solid #d5d9e0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.cvx-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cvx-item-head strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cvx-item-head button {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  border: 1px solid #c4cad4;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.cvx-item-head button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cvx-photo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.cvx-photo img,
+.cvx-photo-empty {
+  width: 72px;
+  height: 96px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.cvx-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  color: #6b7280;
+  border: 1px dashed #c4cad4;
+}
+.cvx-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cvx-photo-actions small {
+  flex-basis: 100%;
+  color: #6b7280;
+  font-size: 11px;
+}
+.cvx-field {
+  display: block;
+  margin-bottom: 8px;
+}
+.cvx-field > span {
+  display: block;
+  font-size: 12px;
+  color: #4b5563;
+  margin-bottom: 2px;
+}
+.cvx-field small {
+  display: block;
+  color: #6b7280;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.cvx input,
+.cvx textarea {
+  width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #c4cad4;
+  border-radius: 6px;
+  background: #fff;
+  color: #111827;
+}
+.cvx textarea {
+  resize: vertical;
+}
+.cvx input:focus,
+.cvx textarea:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+/* ===== Trang đăng nhập ===== */
+.cvx-login {
+  align-items: center;
+  justify-content: center;
+}
+.cvx-card {
+  width: min(360px, calc(100vw - 32px));
+  background: #fff;
+  border: 1px solid #d5d9e0;
+  border-radius: 12px;
+  padding: 24px;
+}
+.cvx-card h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.cvx-card label {
+  display: block;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.cvx-card label input {
+  margin-top: 4px;
+}
+.cvx-card .cvx-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+}
+.cvx-muted {
+  color: #6b7280;
+  margin: 0 0 8px;
+}
+
+/* ===== Tờ CV (xem trước + in) ===== */
+.cv-sheet {
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 12mm;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.4;
+}
+.cv-frame {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cv-frame td {
+  padding: 0;
+}
+.cv-gap {
+  height: 0; /* chỉ có chiều cao khi in */
+}
+/* Đầu CV: có ảnh thì chia 3 cột (ảnh | tên + liên hệ | cột trống) để tên vẫn nằm giữa tờ */
+.cv-head.has-photo {
+  display: grid;
+  grid-template-columns: 26mm 1fr 26mm;
+  align-items: center;
+  gap: 4mm;
+}
+.cv-photo {
+  display: block;
+  width: 26mm;
+  height: 34.67mm; /* 3:4 */
+  object-fit: cover;
+}
+.cv-sheet h1 {
+  margin: 0 0 2pt;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 20pt;
+  line-height: 1.2;
+  color: #1f2937;
+}
+.cv-contact {
+  margin: 0;
+  text-align: center;
+  color: #6b7280;
+  font-size: 8.5pt;
+}
+.cv-contact a {
+  color: #6b7280;
+  text-decoration: underline;
+}
+.cv-summary {
+  margin: 8pt 0 10pt;
+}
+.cv-section h2 {
+  margin: 10pt 0 5pt;
+  padding-bottom: 2pt;
+  border-bottom: 1px solid #1f2937;
+  font-size: 9.5pt;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+.cv-item {
+  margin-bottom: 4pt;
+  padding-left: 4pt;
+}
+.cv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12pt;
+  break-inside: avoid;
+}
+.cv-line {
+  margin: 2pt 0 2pt 4pt;
+}
+.cv-indent {
+  margin-left: 12pt;
+}
+.cv-sheet ul {
+  margin: 2pt 0 2pt;
+  padding-left: 18pt;
+  list-style: disc;
+}
+.cv-sheet ul ul {
+  list-style: circle;
+  margin: 1pt 0;
+}
+.cv-sheet li {
+  margin: 1.5pt 0;
+  break-inside: avoid;
+}
+.cv-sheet a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ===== Màn hình nhỏ: xếp dọc ===== */
+@media (max-width: 1000px) {
+  .cvx-main {
+    display: block;
+    overflow: auto;
+  }
+  .cvx-editor,
+  .cvx-preview {
+    overflow: visible;
+  }
+  .cvx-editor {
+    border-right: 0;
+  }
+}
+
+/* ===== In / Export PDF: chỉ in tờ CV ===== */
+/* margin 0 => trình duyệt không còn chỗ in ngày giờ / tiêu đề / URL.
+   Lề thực tế do .cv-gap (trên/dưới) và padding của .cv-sheet (trái/phải) tạo ra. */
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .cvx {
+    position: static;
+    display: block;
+    background: #fff;
+  }
+  .cvx-toolbar,
+  .cvx-editor {
+    display: none !important;
+  }
+  .cvx-main {
+    display: block;
+    overflow: visible;
+  }
+  .cvx-preview {
+    padding: 0;
+    background: #fff;
+    overflow: visible;
+  }
+  .cv-sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 12mm;
+    box-shadow: none;
+  }
+  .cv-gap {
+    height: 12mm;
+  }
+}
