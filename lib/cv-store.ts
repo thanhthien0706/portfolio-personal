@@ -5,8 +5,9 @@ import { get, put } from "@vercel/blob";
 import { defaultCv, sanitizeCv, type CvData } from "./cv-data";
 
 // Nơi lưu CV:
-//  - Có BLOB_READ_WRITE_TOKEN  -> Vercel Blob (store phải để chế độ private)
-//  - Không có                  -> file data/cv.json (chạy local / tự host)
+//  - Có BLOB_STORE_ID (store mới, xác thực OIDC) hoặc BLOB_READ_WRITE_TOKEN (store cũ)
+//      -> Vercel Blob (store phải để chế độ private)
+//  - Không có -> file data/cv.json (chạy local / tự host)
 // Chưa lưu lần nào thì dùng defaultCv.
 const FILE = path.join(process.cwd(), "data", "cv.json");
 const BLOB_PATH = "cv/cv.json";
@@ -14,7 +15,7 @@ const BLOB_PATH = "cv/cv.json";
 export type StorageMode = "blob" | "file";
 
 export function storageMode(): StorageMode {
-  return process.env.BLOB_READ_WRITE_TOKEN ? "blob" : "file";
+  return process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN ? "blob" : "file";
 }
 
 export async function loadCv(): Promise<CvData> {

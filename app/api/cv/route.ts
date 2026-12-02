@@ -34,7 +34,7 @@ export async function PUT(req: Request) {
       {
         error:
           storage === "blob"
-            ? "Không lưu được lên Vercel Blob. Kiểm tra BLOB_READ_WRITE_TOKEN và store phải ở chế độ private."
+            ? "Không lưu được lên Vercel Blob. Kiểm tra BLOB_STORE_ID (hoặc BLOB_READ_WRITE_TOKEN) và store phải ở chế độ private."
             : "Không ghi được data/cv.json (hệ thống file chỉ đọc?). Hãy cấu hình Vercel Blob hoặc Export JSON.",
       },
       { status: 500 },
