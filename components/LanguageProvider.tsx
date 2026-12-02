@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { content, type Lang, type PortfolioContent } from "@/data/portfolio";
+import type { CvData } from "@/lib/cv-data";
+import { applyCv } from "@/lib/cv-sync";
 
 type LanguageContextValue = {
   lang: Lang;
@@ -11,7 +13,14 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({
+  children,
+  published,
+}: {
+  children: React.ReactNode;
+  /** CV đã publish (từ CV Editor); có thì ghi đè các phần tương ứng của nội dung. */
+  published: CvData | null;
+}) {
   const [lang, setLangState] = useState<Lang>("vi");
 
   useEffect(() => {
@@ -28,7 +37,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("lang", next);
   };
 
-  const value = useMemo(() => ({ lang, setLang, t: content[lang] }), [lang]);
+  const value = useMemo(
+    () => ({ lang, setLang, t: published ? applyCv(content[lang], published, lang) : content[lang] }),
+    [lang, published],
+  );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   defaultCv,
@@ -122,16 +123,28 @@ function ItemList<T>(props: {
 
 // ---------- Editor ----------
 
-export default function CvEditor({ initial }: { initial: CvData }) {
+export default function CvEditor({
+  initial,
+  initialPublished,
+}: {
+  initial: CvData;
+  /** Bản đang công khai trên portfolio; null nếu chưa publish lần nào. */
+  initialPublished: CvData | null;
+}) {
   const router = useRouter();
   const [cv, setCv] = useState<CvData>(initial);
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
+  const [published, setPublished] = useState<string | null>(() =>
+    initialPublished ? JSON.stringify(initialPublished) : null,
+  );
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
 
-  const dirty = JSON.stringify(cv) !== saved;
+  const current = JSON.stringify(cv);
+  const dirty = current !== saved;
+  const unpublished = current !== published;
 
   useEffect(() => {
     if (!dirty) return;
@@ -161,6 +174,37 @@ export default function CvEditor({ initial }: { initial: CvData }) {
         flash(`Đã lưu vào ${data.storage === "blob" ? "Vercel Blob" : "data/cv.json"}`);
       } else {
         flash(data.error || "Lưu thất bại.", true);
+      }
+    } catch {
+      flash("Không kết nối được máy chủ.", true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function publish() {
+    const ok = window.confirm(
+      "Publish CV này lên portfolio?\nChỉ phần Kinh nghiệm và nút Tải CV trên trang portfolio sẽ cập nhật theo.",
+    );
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/cv/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: current,
+      });
+      if (res.status === 401) {
+        router.refresh();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSaved(current); // publish cũng lưu luôn bản nháp
+        setPublished(current);
+        flash("Đã publish: portfolio sẽ cập nhật theo CV này");
+      } else {
+        flash(data.error || "Publish thất bại.", true);
       }
     } catch {
       flash("Không kết nối được máy chủ.", true);
@@ -217,13 +261,29 @@ export default function CvEditor({ initial }: { initial: CvData }) {
   return (
     <div className="cvx">
       <header className="cvx-toolbar">
+        <Link href="/" className="cvx-btn">
+          ← Portfolio
+        </Link>
         <strong>CV Editor</strong>
         <span className={`cvx-status${msg?.error ? " cvx-error" : ""}`}>
-          {msg?.text ?? (dirty ? "Có thay đổi chưa lưu" : "Đã đồng bộ")}
+          {msg?.text ??
+            (dirty
+              ? "Có thay đổi chưa lưu"
+              : unpublished
+                ? "Đã lưu · chưa publish lên portfolio"
+                : "Đã lưu và publish")}
         </span>
         <span className="cvx-actions">
+          {published && (
+            <a className="cvx-btn" href="/cv" target="_blank" rel="noreferrer">
+              Xem CV đã publish
+            </a>
+          )}
           <button className="cvx-btn cvx-primary" onClick={save} disabled={busy || !dirty}>
-            {busy ? "Đang lưu…" : "Lưu"}
+            {busy ? "Đang xử lý…" : "Lưu"}
+          </button>
+          <button className="cvx-btn cvx-publish" onClick={publish} disabled={busy || !unpublished}>
+            Publish
           </button>
           <button className="cvx-btn" onClick={exportPdf}>
             Export PDF

@@ -4,38 +4,55 @@ import path from "node:path";
 import { get, put } from "@vercel/blob";
 import { defaultCv, sanitizeCv, type CvData } from "./cv-data";
 
-// Nơi lưu CV:
+// Có 2 bản CV:
+//  - draft     : bản đang soạn trong CV Editor (nút Lưu)
+//  - published : bản công khai, portfolio và trang /cv đọc bản này (nút Publish)
+//
+// Nơi lưu:
 //  - Có BLOB_STORE_ID (store mới, xác thực OIDC) hoặc BLOB_READ_WRITE_TOKEN (store cũ)
 //      -> Vercel Blob (store phải để chế độ private)
-//  - Không có -> file data/cv.json (chạy local / tự host)
-// Chưa lưu lần nào thì dùng defaultCv.
-const FILE = path.join(process.cwd(), "data", "cv.json");
-const BLOB_PATH = "cv/cv.json";
-
+//  - Không có -> file trong data/ (chạy local / tự host)
+export type CvKind = "draft" | "published";
 export type StorageMode = "blob" | "file";
+
+const FILES: Record<CvKind, string> = {
+  draft: path.join(process.cwd(), "data", "cv.json"),
+  published: path.join(process.cwd(), "data", "cv.published.json"),
+};
+const BLOBS: Record<CvKind, string> = { draft: "cv/cv.json", published: "cv/published.json" };
 
 export function storageMode(): StorageMode {
   return process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN ? "blob" : "file";
 }
 
-export async function loadCv(): Promise<CvData> {
+/** null = chưa lưu bản này bao giờ. Lỗi mạng/quyền của Blob được ném ra, không âm thầm coi như "chưa có". */
+async function readCv(kind: CvKind): Promise<CvData | null> {
   if (storageMode() === "blob") {
-    // Lỗi mạng/quyền được ném ra (không âm thầm trả về mẫu), tránh việc lưu đè dữ liệu thật bằng bản mẫu.
-    const res = await get(BLOB_PATH, { access: "private", useCache: false });
-    if (!res || res.statusCode !== 200) return defaultCv;
-    return sanitizeCv(JSON.parse(await new Response(res.stream).text())) ?? defaultCv;
+    const res = await get(BLOBS[kind], { access: "private", useCache: false });
+    if (!res || res.statusCode !== 200) return null;
+    return sanitizeCv(JSON.parse(await new Response(res.stream).text()));
   }
   try {
-    return sanitizeCv(JSON.parse(await fs.readFile(FILE, "utf8"))) ?? defaultCv;
+    return sanitizeCv(JSON.parse(await fs.readFile(FILES[kind], "utf8")));
   } catch {
-    return defaultCv;
+    return null;
   }
 }
 
-export async function saveCv(cv: CvData): Promise<void> {
+/** Bản nháp; chưa có thì dùng nội dung mẫu. */
+export async function loadCv(): Promise<CvData> {
+  return (await readCv("draft")) ?? defaultCv;
+}
+
+/** Bản đã publish; null nếu chưa publish lần nào. */
+export function loadPublishedCv(): Promise<CvData | null> {
+  return readCv("published");
+}
+
+export async function saveCv(cv: CvData, kind: CvKind = "draft"): Promise<void> {
   const json = JSON.stringify(cv, null, 2) + "\n";
   if (storageMode() === "blob") {
-    await put(BLOB_PATH, json, {
+    await put(BLOBS[kind], json, {
       access: "private",
       allowOverwrite: true,
       addRandomSuffix: false,
@@ -43,5 +60,5 @@ export async function saveCv(cv: CvData): Promise<void> {
     });
     return;
   }
-  await fs.writeFile(FILE, json, "utf8");
+  await fs.writeFile(FILES[kind], json, "utf8");
 }

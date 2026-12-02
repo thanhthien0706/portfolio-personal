@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./cv.css";
 import { authConfigured, isAdmin } from "@/lib/auth";
-import { loadCv } from "@/lib/cv-store";
+import { loadCv, loadPublishedCv } from "@/lib/cv-store";
 import CvEditor from "@/components/cv/CvEditor";
 import LoginForm from "@/components/cv/LoginForm";
 
@@ -14,5 +14,6 @@ export const metadata: Metadata = {
 
 export default async function CvEditorPage() {
   if (!(await isAdmin())) return <LoginForm configured={authConfigured()} />;
-  return <CvEditor initial={await loadCv()} />;
+  const [draft, published] = await Promise.all([loadCv(), loadPublishedCv()]);
+  return <CvEditor initial={draft} initialPublished={published} />;
 }

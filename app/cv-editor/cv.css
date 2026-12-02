@@ -43,6 +43,10 @@
   color: #111827;
   cursor: pointer;
 }
+a.cvx-btn {
+  display: inline-block;
+  text-decoration: none;
+}
 .cvx-btn:hover:not(:disabled) {
   background: #f3f4f6;
 }
@@ -57,6 +61,17 @@
 }
 .cvx-primary:hover:not(:disabled) {
   background: #1d4ed8;
+}
+.cvx-publish {
+  background: #059669;
+  border-color: #059669;
+  color: #fff;
+}
+.cvx-publish:hover:not(:disabled) {
+  background: #047857;
+}
+.cvx-main.cvx-single {
+  grid-template-columns: 1fr; /* trang /cv công khai chỉ có cột xem trước */
 }
 .cvx-error {
   color: #b91c1c;
